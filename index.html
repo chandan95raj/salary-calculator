@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salary Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .calculator-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 500px;
+            transition: transform 0.3s ease;
+        }
+
+        .calculator-container:hover {
+            transform: translateY(-5px);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #4a5568;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: #718096;
+            font-size: 1.1em;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #4a5568;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        .input-container {
+            position: relative;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .currency-symbol {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #718096;
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+
+        .salary-input {
+            padding-left: 40px !important;
+        }
+
+        .days-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .calculate-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.2em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 20px 0;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .calculate-btn:active {
+            transform: translateY(0);
+        }
+
+        .result-container {
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            border-radius: 15px;
+            text-align: center;
+            transform: scale(0);
+            transition: all 0.5s ease;
+            opacity: 0;
+        }
+
+        .result-container.show {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        .result-container h3 {
+            color: white;
+            font-size: 1.3em;
+            margin-bottom: 10px;
+        }
+
+        .result-amount {
+            color: white;
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .result-details {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1em;
+            line-height: 1.5;
+        }
+
+        .error {
+            background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
+        }
+
+        @media (max-width: 600px) {
+            .calculator-container {
+                padding: 30px 20px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .days-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .info-box {
+            background: rgba(102, 126, 234, 0.1);
+            border: 1px solid rgba(102, 126, 234, 0.2);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            color: #4a5568;
+            font-size: 0.95em;
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator-container">
+        <div class="header">
+            <h1>💰 Salary Calculator</h1>
+            <p>Calculate your monthly salary based on working or absent days</p>
+        </div>
+
+        <div class="info-box">
+            <strong>How to use:</strong> Enter your monthly salary and either working days OR absent days. The calculator will compute your final salary based on 30-day month.
+        </div>
+
+        <form id="salaryForm">
+            <div class="form-group">
+                <label for="monthlySalary">Monthly Salary</label>
+                <div class="input-container">
+                    <span class="currency-symbol">₹</span>
+                    <input type="number" id="monthlySalary" class="salary-input" placeholder="Enter your monthly salary" required>
+                </div>
+            </div>
+
+            <div class="days-container">
+                <div class="form-group">
+                    <label for="workingDays">Working Days</label>
+                    <input type="number" id="workingDays" placeholder="Enter working days" min="0" max="30">
+                </div>
+
+                <div class="form-group">
+                    <label for="absentDays">Absent Days</label>
+                    <input type="number" id="absentDays" placeholder="Enter absent days" min="0" max="30">
+                </div>
+            </div>
+
+            <button type="submit" class="calculate-btn">Calculate Salary</button>
+        </form>
+
+        <div id="result" class="result-container">
+            <h3 id="resultTitle">Calculated Salary</h3>
+            <div id="resultAmount" class="result-amount">₹0</div>
+            <div id="resultDetails" class="result-details"></div>
+        </div>
+    </div>
+
+    <script>
+        function calculateSalary() {
+            const monthlySalary = parseFloat(document.getElementById('monthlySalary').value);
+            const workingDays = parseFloat(document.getElementById('workingDays').value) || 0;
+            const absentDays = parseFloat(document.getElementById('absentDays').value) || 0;
+
+            // Validation
+            if (!monthlySalary || monthlySalary <= 0) {
+                showResult('Error', '₹0', 'Please enter a valid monthly salary', true);
+                return;
+            }
+
+            if (workingDays === 0 && absentDays === 0) {
+                showResult('Error', '₹0', 'Please enter either working days or absent days', true);
+                return;
+            }
+
+            if (workingDays > 0 && absentDays > 0) {
+                showResult('Error', '₹0', 'Please enter only one: either working days OR absent days', true);
+                return;
+            }
+
+            if (workingDays > 30 || absentDays > 30) {
+                showResult('Error', '₹0', 'Days cannot exceed 30 in a month', true);
+                return;
+            }
+
+            // Calculate per day salary
+            const perDaySalary = monthlySalary / 30;
+            let finalSalary;
+            let calculationType;
+
+            if (workingDays > 0) {
+                finalSalary = perDaySalary * workingDays;
+                calculationType = `Based on ${workingDays} working days`;
+            } else {
+                const actualWorkingDays = 30 - absentDays;
+                finalSalary = perDaySalary * actualWorkingDays;
+                calculationType = `Based on ${absentDays} absent days (${actualWorkingDays} working days)`;
+            }
+
+            const details = `
+                Monthly Salary: ₹${monthlySalary.toLocaleString()}<br>
+                Per Day Salary: ₹${perDaySalary.toFixed(2)}<br>
+                ${calculationType}
+            `;
+
+            showResult('Final Salary', `₹${Math.round(finalSalary).toLocaleString()}`, details, false);
+        }
+
+        function showResult(title, amount, details, isError) {
+            const resultContainer = document.getElementById('result');
+            const resultTitle = document.getElementById('resultTitle');
+            const resultAmount = document.getElementById('resultAmount');
+            const resultDetails = document.getElementById('resultDetails');
+
+            resultTitle.textContent = title;
+            resultAmount.textContent = amount;
+            resultDetails.innerHTML = details;
+
+            if (isError) {
+                resultContainer.classList.add('error');
+            } else {
+                resultContainer.classList.remove('error');
+            }
+
+            resultContainer.classList.add('show');
+        }
+
+        // Form submit handler
+        document.getElementById('salaryForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            calculateSalary();
+        });
+
+        // Input event listeners to clear the other field
+        document.getElementById('workingDays').addEventListener('input', function() {
+            if (this.value) {
+                document.getElementById('absentDays').value = '';
+            }
+        });
+
+        document.getElementById('absentDays').addEventListener('input', function() {
+            if (this.value) {
+                document.getElementById('workingDays').value = '';
+            }
+        });
+
+        // Real-time calculation on input change
+        const inputs = document.querySelectorAll('input');
+        inputs.forEach(input => {
+            input.addEventListener('input', function() {
+                const monthlySalary = document.getElementById('monthlySalary').value;
+                const workingDays = document.getElementById('workingDays').value;
+                const absentDays = document.getElementById('absentDays').value;
+                
+                if (monthlySalary && (workingDays || absentDays)) {
+                    calculateSalary();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
